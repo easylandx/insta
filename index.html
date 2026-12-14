@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>InstaPro: your Instagram, now a website</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf6f2;color:#211a1d;font:16px/1.5 system-ui,sans-serif;padding:calc(32px + env(safe-area-inset-top)) 22px calc(48px + env(safe-area-inset-bottom))}
+main{max-width:960px;margin:auto;display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+h1{grid-column:1/-1;margin:0;font-size:2rem}h1 span{color:#c2255c}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,textarea,select{width:100%;font:inherit;padding:11px;border:1px solid #cbbfc3;border-radius:10px;background:#fff;color:inherit}
+button{width:100%;font:inherit;font-weight:700;padding:14px;margin-top:12px;border:0;border-radius:99px;background:#c2255c;color:#fff;cursor:pointer}
+button.alt{background:#211a1d}
+iframe{width:100%;height:680px;border:8px solid #211a1d;border-radius:32px;background:#fff}
+#msg{overflow-wrap:anywhere;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Insta<span>Pro</span></h1>
+<section>
+<label for="name">Business name</label><input id="name" placeholder="Luna Nails">
+<label for="bio">Instagram bio (paste it)</label><textarea id="bio" rows="4"></textarea>
+<label for="services">Services, one per line</label><textarea id="services" rows="4" placeholder="Manicure - 20 €"></textarea>
+<label for="insta">Instagram username</label><input id="insta" placeholder="lunanails">
+<label for="wa">WhatsApp number with country code</label><input id="wa" type="tel" placeholder="+34 600 000 000">
+<label for="addr">Address (optional)</label><input id="addr">
+<label for="files">Photos (up to 8, the first is the cover)</label><input id="files" type="file" accept="image/*" multiple>
+<label for="color">Colour</label><input id="color" type="color" value="#c2255c">
+<label for="lang">Website language</label><select id="lang"><option value="en">English</option><option value="es">Español</option></select>
+<button id="pub">Publish to my Netlify</button>
+<button id="zip" class="alt">Download ZIP</button>
+<p id="msg" role="status"></p>
+</section>
+<section><iframe id="view" title="Preview"></iframe></section>
+</main>
+<script>
+// Paste your Netlify OAuth app Client ID here for one-click sign-in.
+// Its redirect URI must be the exact address of this page.
+const CLIENT_ID = "";
+
+const $ = id => document.getElementById(id);
+// Sign-in popup: hand the token back to the form and close
+const back = new URLSearchParams(location.hash.slice(1));
+if (back.get("access_token") && window.opener) {
+  window.opener.postMessage({token: back.get("access_token"), state: back.get("state")}, location.origin);
+  window.close();
+}
+
+let photos = [], token = "";
+const say = t => $("msg").textContent = t;
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const slug = () => $("name").value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40) || "my-business";
+
+function page(live) {
+  const v = id => esc($(id).value.trim()), es = $("lang").value === "es";
+  const c = $("color").value, wa = $("wa").value.replace(/\D/g,"");
+  const user = $("insta").value.trim().replace(/^.*instagram\.com\//,"").replace(/[@\/]|\?.*/g,"");
+  const list = $("services").value.split("\n").filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join("");
+  const src = (p,i) => live ? `photo${i}.jpg` : p;
+  return `<!doctype html><html lang="${es?"es":"en"}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${v("name")}</title><meta name="theme-color" content="${c}">
+${live?'<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">':""}
+<style>*{box-sizing:border-box}body{margin:0;font:17px/1.6 system-ui,sans-serif;background:#fffaf7;color:#201b1d;padding:calc(32px + env(safe-area-inset-top)) 24px calc(48px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:auto;text-align:center}h1{font-size:2.2rem;line-height:1.15;margin:20px 0 8px;color:${c}}
+img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:20px}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ul{list-style:none;padding:0}li{padding:12px;border-bottom:1px solid #0002}
+a.b{display:block;margin:12px 0;padding:15px;border-radius:99px;background:${c};color:#fff;font-weight:700;text-decoration:none;text-shadow:0 1px 2px #0008}
+a{color:inherit}small{display:block;margin-top:32px;opacity:.6}</style></head><body><main>
+${photos[0]?`<img src="${src(photos[0],0)}" alt="${v("name")}">`:""}
+<h1>${v("name")}</h1><p style="white-space:pre-line">${v("bio")}</p>
+${wa?`<a class="b" href="https://wa.me/${wa}">${es?"Reservar por WhatsApp":"Book on WhatsApp"}</a>`:""}
+${list?`<h2>${es?"Servicios":"Services"}</h2><ul>${list}</ul>`:""}
+<div class="g">${photos.slice(1).map((p,i)=>`<img src="${src(p,i+1)}" alt="">`).join("")}</div>
+${v("addr")?`<p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent($("addr").value)}">📍 ${v("addr")}</a></p>`:""}
+${user?`<p><a href="https://instagram.com/${encodeURIComponent(user)}">Instagram @${esc(user)}</a></p>`:""}
+<small>Made with InstaPro</small></main>
+${live?'<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")<\/script>':""}
+</body></html>`;
+}
+const preview = () => $("view").srcdoc = page(false);
+
+document.querySelector("section").addEventListener("input", e => { if (e.target.id !== "files") preview(); });
+$("files").onchange = async e => {
+  try {
+    photos = await Promise.all([...e.target.files].slice(0,8).map(async f => {
+      const img = await createImageBitmap(f), k = Math.min(1, 1200 / Math.max(img.width, img.height));
+      const cv = document.createElement("canvas");
+      cv.width = img.width*k; cv.height = img.height*k;
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+      return cv.toDataURL("image/jpeg",.82);
+    }));
+    preview();
+  } catch { say("One photo could not be read. Try JPG or PNG."); }
+};
+
+function icon(size) {
+  const cv = document.createElement("canvas"); cv.width = cv.height = size;
+  const x = cv.getContext("2d");
+  x.fillStyle = $("color").value; x.fillRect(0,0,size,size);
+  x.fillStyle = "#fff"; x.font = `bold ${size*.55}px system-ui`;
+  x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText($("name").value.trim()[0].toUpperCase(), size/2, size/2);
+  return cv.toDataURL("image/png").split(",")[1];
+}
+
+async function build() {
+  const z = new JSZip(), name = $("name").value.trim(), ver = Date.now();
+  z.file("index.html", page(true));
+  photos.forEach((p,i) => z.file(`photo${i}.jpg`, p.split(",")[1], {base64:true}));
+  [192,512].forEach(s => z.file(`icon-${s}.png`, icon(s), {base64:true}));
+  z.file("manifest.webmanifest", JSON.stringify({name, short_name:name.slice(0,12), start_url:"./", display:"standalone", background_color:"#fffaf7", theme_color:$("color").value,
+    icons:[192,512].map(s => ({src:`icon-${s}.png`, sizes:`${s}x${s}`, type:"image/png"}))}));
+  const files = ["./","index.html","manifest.webmanifest",...photos.map((_,i)=>`photo${i}.jpg`)];
+  // Network first, so updates show up; cache only for offline use
+  z.file("sw.js", `const C="v${ver}";
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(${JSON.stringify(files)})))});
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C).map(n=>caches.delete(n))))));
+self.addEventListener("fetch",e=>{if(e.request.method==="GET")e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});`);
+  return z.generateAsync({type:"blob"});
+}
+const ready = () => $("name").value.trim() && $("wa").value.replace(/\D/g,"").length > 7
+  || (say("Add the business name and WhatsApp number first."), false);
+
+$("zip").onclick = async () => {
+  if (!ready()) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(await build()); a.download = slug() + ".zip"; a.click();
+  say("Unzip it, then drag the folder onto app.netlify.com/drop");
+};
+
+function signIn() {
+  if (token) return Promise.resolve(token);
+  if (!CLIENT_ID) {
+    token = (prompt("Paste your Netlify personal access token.\nGet it in Netlify: User settings → Applications → Personal access tokens.") || "").trim();
+    return Promise.resolve(token);
+  }
+  return new Promise(done => {
+    const state = crypto.randomUUID();
+    addEventListener("message", function got(e) {
+      if (e.origin !== location.origin || e.data.state !== state) return;
+      removeEventListener("message", got); done(token = e.data.token);
+    });
+    open("https://app.netlify.com/authorize?" + new URLSearchParams({client_id:CLIENT_ID, response_type:"token", redirect_uri:location.origin+location.pathname, state}));
+  });
+}
+
+async function api(path, body, type) {
+  const r = await fetch("https://api.netlify.com/api/v1" + path, {method:"POST", headers:{Authorization:"Bearer " + token, "Content-Type":type}, body});
+  if (!r.ok) throw Object.assign(new Error("Netlify error " + r.status), {status:r.status});
+  return r.json();
+}
+
+$("pub").onclick = async () => {
+  if (!ready() || !await signIn()) return;
+  $("pub").disabled = true; say("Publishing…");
+  try {
+    const key = "instapro-" + slug();
+    let site;
+    try { site = JSON.parse(localStorage.getItem(key)); } catch {}
+    if (!site) {
+      const make = n => api("/sites", JSON.stringify({name:n}), "application/json");
+      try { site = await make(slug()); }
+      catch (e) { if (e.status !== 422) throw e; site = await make(slug() + "-" + Math.random().toString(36).slice(2,6)); }
+      try { localStorage.setItem(key, JSON.stringify({id:site.id, ssl_url:site.ssl_url})); } catch {}
+    }
+    await api(`/sites/${site.id}/deploys`, await build(), "application/zip");
+    say("Sent! Your site will be live in a moment: " + site.ssl_url);
+  } catch (e) {
+    if (e.status === 401) token = "";
+    say(e.message + ". Check your sign-in, or use Download ZIP.");
+  }
+  $("pub").disabled = false;
+};
+preview();
+</script>
+</body>
+</html>
