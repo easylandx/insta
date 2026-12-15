@@ -78,6 +78,8 @@ body.free #fill::after{content:"PRO";margin-left:8px;padding:1px 7px;border-radi
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #uilang{width:42px;height:42px;margin:0;padding:0;border-radius:50%;background:#fff;border:2px solid #c2255c;overflow:hidden;display:block;line-height:0}
 #uilang svg{width:100%;height:100%;display:block}
+.credit{max-width:960px;margin:36px auto 0;padding:18px 0 0;border-top:2px solid #ffc83d;text-align:center;font-size:.9rem;color:#6b5a62;overflow-wrap:anywhere}
+.credit a{color:#c2255c;font-weight:700;text-decoration:none}.credit a:hover{text-decoration:underline}.credit a:focus-visible{outline:3px solid #833ab4;outline-offset:3px;border-radius:4px}
 #uilang:focus-visible{outline:3px solid #833ab4;outline-offset:3px}
 </style>
 <!-- Google tag (gtag.js) -->
@@ -117,6 +119,7 @@ body.free #fill::after{content:"PRO";margin-left:8px;padding:1px 7px;border-radi
 <label for="color" data-ui="color">Colour</label><input id="color" type="color" value="#c2255c">
 <iframe id="view" title="Preview" style="margin-top:16px"></iframe></section>
 </main>
+<footer class="credit" data-uih="credit"></footer>
 <dialog id="help" aria-labelledby="helpTitle"><div id="helpText"></div><form method="dialog"><button id="helpClose"></button></form></dialog>
 <dialog id="upgrade" aria-labelledby="upTitle">
  <div class="uphead"><h2 id="upTitle" data-ui="upTitle">⭐ InstaPro Pro</h2><button id="upclose" type="button" class="alt" data-ui="upClose">Close</button></div>
@@ -395,7 +398,7 @@ if (back.has("access_token") || back.has("error")) {
 
 /* WhatsApp share button and help dialog, same behaviour as LinkPro. They follow the "Website language" selector. */
 const TXT = {
-en:{share:"Turn your Instagram into a website with InstaPro:",label:"Share on WhatsApp",help:"Help",close:"Got it",html:`<h2 id="helpTitle">What is InstaPro?</h2>
+en:{credit:'Made by <a href="https://easylandx.github.io" target="_blank" rel="noopener">easylandx</a> · Websites and apps for small businesses',share:"Turn your Instagram into a website with InstaPro:",label:"Share on WhatsApp",help:"Help",close:"Got it",html:`<h2 id="helpTitle">What is InstaPro?</h2>
 <p>InstaPro turns your Instagram business profile into your own one-page website, with no coding or design work. It is also a <b>PWA app</b>: your customers can install it on their phone.</p>
 <ol><li>Type your Instagram username and tap <b>Fill from Instagram</b>, or fill in the fields by hand.</li><li>Check the name, bio, services, WhatsApp number and photos. Pick a template and a colour.</li><li>Publish it, or download the ZIP.</li></ol>
 <div class="one"><h3>🚀 Publishing</h3><p>Press <b>Publish to my Netlify</b>. The first time, sign up or log in to Netlify (free) and allow access. The site is created in <b>your own account</b>. While the tab stays open, publishing again is one click.</p></div>
@@ -410,7 +413,7 @@ en:{share:"Turn your Instagram into a website with InstaPro:",label:"Share on Wh
 <details><summary>Delete or pause your page</summary><p>In Netlify, open your site and go to <b>Project configuration</b>, then <b>Danger zone</b>. <b>Disable</b> takes it offline until you enable it again. <b>Delete</b> removes it for good.</p></details>
 <details><summary>Privacy and shared computers</summary><p>Your photos and texts are processed in your browser and only leave it when you publish. What you publish is public once you make the site public, including your phone number and address.</p><p>On someone else's computer, use a private window, so your page doesn't go into their Netlify account.</p></details>
 <p>Once it's live, add the link to your Instagram bio.</p>`},
-es:{share:"Convierte tu Instagram en una web con InstaPro:",label:"Compartir por WhatsApp",help:"Ayuda",close:"Entendido",html:`<h2 id="helpTitle">¿Qué es InstaPro?</h2>
+es:{credit:'Creado por <a href="https://easylandx.github.io" target="_blank" rel="noopener">easylandx</a> · Webs y apps para pequeños negocios',share:"Convierte tu Instagram en una web con InstaPro:",label:"Compartir por WhatsApp",help:"Ayuda",close:"Entendido",html:`<h2 id="helpTitle">¿Qué es InstaPro?</h2>
 <p>InstaPro convierte tu perfil de empresa de Instagram en tu propia web de una página, sin programar ni diseñar. Además es una <b>app PWA</b>: tus clientes pueden instalarla en el móvil.</p>
 <ol><li>Escribe tu usuario de Instagram y toca <b>Rellenar desde Instagram</b>, o rellena los campos a mano.</li><li>Revisa el nombre, la bio, los servicios, el WhatsApp y las fotos. Elige plantilla y color.</li><li>Publícala o descarga el ZIP.</li></ol>
 <div class="one"><h3>🚀 Publicar</h3><p>Pulsa <b>Publicar en mi Netlify</b>. La primera vez, regístrate o entra en Netlify (gratis) y da permiso. La web se crea en <b>tu propia cuenta</b>. Mientras la pestaña siga abierta, volver a publicar es un solo clic.</p></div>
