@@ -22,10 +22,12 @@ iframe{width:100%;height:680px;border:8px solid #211a1d;border-radius:32px;backg
 <main>
 <h1>Insta<span>Pro</span></h1>
 <section>
+<label for="insta">Instagram username</label><input id="insta" placeholder="lunanails">
+<button id="fill" class="alt">Fill from Instagram</button>
+<small>Business and Creator accounts only. Import only your own.</small>
 <label for="name">Business name</label><input id="name" placeholder="Luna Nails">
 <label for="bio">Instagram bio (paste it)</label><textarea id="bio" rows="4"></textarea>
 <label for="services">Services, one per line</label><textarea id="services" rows="4" placeholder="Manicure - 20 €"></textarea>
-<label for="insta">Instagram username</label><input id="insta" placeholder="lunanails">
 <label for="wa">WhatsApp number with country code</label><input id="wa" type="tel" placeholder="+34 600 000 000">
 <label for="addr">Address (optional)</label><input id="addr">
 <label for="files">Photos (up to 8, the first is the cover)</label><input id="files" type="file" accept="image/*" multiple>
@@ -77,17 +79,46 @@ ${live?'<script>if("serviceWorker" in navigator)navigator.serviceWorker.register
 const preview = () => $("view").srcdoc = page(false);
 
 document.querySelector("section").addEventListener("input", e => { if (e.target.id !== "files") preview(); });
+async function shrink(file) {
+  const img = await createImageBitmap(file), k = Math.min(1, 1000 / Math.max(img.width, img.height));
+  const cv = document.createElement("canvas");
+  cv.width = img.width*k; cv.height = img.height*k;
+  cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+  return cv.toDataURL("image/jpeg",.78);
+}
 $("files").onchange = async e => {
+  try { photos = await Promise.all([...e.target.files].slice(0,8).map(shrink)); preview(); }
+  catch { say("One photo could not be read. Try JPG or PNG."); }
+};
+
+const WORKER = ""; // your Cloudflare Worker address, e.g. https://instapro.yourname.workers.dev
+$("fill").onclick = async () => {
+  const user = $("insta").value.trim().replace(/^.*instagram\.com\//,"").replace(/\?.*|[@\/\s]/g,"");
+  if (!WORKER) return say("Instagram import is not set up yet: add the Worker address.");
+  if (!user) return say("Type your Instagram username first.");
+  $("fill").disabled = true; say("Reading Instagram…");
   try {
-    photos = await Promise.all([...e.target.files].slice(0,8).map(async f => {
-      const img = await createImageBitmap(f), k = Math.min(1, 1000 / Math.max(img.width, img.height));
-      const cv = document.createElement("canvas");
-      cv.width = img.width*k; cv.height = img.height*k;
-      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
-      return cv.toDataURL("image/jpeg",.78);
+    const r = await fetch(WORKER + "?u=" + encodeURIComponent(user)), d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    const phone = d.website.match(/(?:wa\.me\/|phone=)\+?(\d{8,15})/)?.[1] || d.bio.match(/(?:wa\.me\/|\+)\s*(\d[\d ()-]{7,17}\d)/)?.[1];
+    const lines = d.bio.split("\n");
+    const prices = lines.filter(l => /\d\s*(€|\$|EUR)|(€|\$)\s*\d/.test(l));
+    const place = lines.find(l => l.includes("📍"))?.replace("📍","").trim();
+    $("insta").value = user; $("name").value = d.name; $("bio").value = d.bio;
+    if (phone) $("wa").value = "+" + phone.replace(/\D/g,"");
+    if (prices.length) $("services").value = prices.join("\n");
+    if (place) $("addr").value = place;
+    if (!$("address").value) $("address").value = slug();
+    const got = await Promise.allSettled(d.photos.map(async u => {
+      const p = await fetch(WORKER + "?img=" + encodeURIComponent(u));
+      if (!p.ok) throw new Error();
+      return shrink(await p.blob());
     }));
+    photos = got.filter(x => x.status === "fulfilled").map(x => x.value);
     preview();
-  } catch { say("One photo could not be read. Try JPG or PNG."); }
+    say(`Done, ${photos.length} photos added. Check every field before publishing.`);
+  } catch (e) { say(e.message || "Instagram import failed."); }
+  $("fill").disabled = false;
 };
 
 function icon(size) {
