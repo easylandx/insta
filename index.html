@@ -398,7 +398,7 @@ if (back.has("access_token") || back.has("error")) {
 
 /* WhatsApp share button and help dialog, same behaviour as LinkPro. They follow the "Website language" selector. */
 const TXT = {
-en:{credit:'Made by <a href="https://easylandx.github.io" target="_blank" rel="noopener">easylandx</a> · Websites and apps for small businesses',share:"Turn your Instagram into a website with InstaPro:",label:"Share on WhatsApp",help:"Help",close:"Got it",html:`<h2 id="helpTitle">What is InstaPro?</h2>
+en:{share:"Turn your Instagram into a website with InstaPro:",label:"Share on WhatsApp",help:"Help",close:"Got it",html:`<h2 id="helpTitle">What is InstaPro?</h2>
 <p>InstaPro turns your Instagram business profile into your own one-page website, with no coding or design work. It is also a <b>PWA app</b>: your customers can install it on their phone.</p>
 <ol><li>Type your Instagram username and tap <b>Fill from Instagram</b>, or fill in the fields by hand.</li><li>Check the name, bio, services, WhatsApp number and photos. Pick a template and a colour.</li><li>Publish it, or download the ZIP.</li></ol>
 <div class="one"><h3>🚀 Publishing</h3><p>Press <b>Publish to my Netlify</b>. The first time, sign up or log in to Netlify (free) and allow access. The site is created in <b>your own account</b>. While the tab stays open, publishing again is one click.</p></div>
@@ -413,7 +413,7 @@ en:{credit:'Made by <a href="https://easylandx.github.io" target="_blank" rel="n
 <details><summary>Delete or pause your page</summary><p>In Netlify, open your site and go to <b>Project configuration</b>, then <b>Danger zone</b>. <b>Disable</b> takes it offline until you enable it again. <b>Delete</b> removes it for good.</p></details>
 <details><summary>Privacy and shared computers</summary><p>Your photos and texts are processed in your browser and only leave it when you publish. What you publish is public once you make the site public, including your phone number and address.</p><p>On someone else's computer, use a private window, so your page doesn't go into their Netlify account.</p></details>
 <p>Once it's live, add the link to your Instagram bio.</p>`},
-es:{credit:'Creado por <a href="https://easylandx.github.io" target="_blank" rel="noopener">easylandx</a> · Webs y apps para pequeños negocios',share:"Convierte tu Instagram en una web con InstaPro:",label:"Compartir por WhatsApp",help:"Ayuda",close:"Entendido",html:`<h2 id="helpTitle">¿Qué es InstaPro?</h2>
+es:{share:"Convierte tu Instagram en una web con InstaPro:",label:"Compartir por WhatsApp",help:"Ayuda",close:"Entendido",html:`<h2 id="helpTitle">¿Qué es InstaPro?</h2>
 <p>InstaPro convierte tu perfil de empresa de Instagram en tu propia web de una página, sin programar ni diseñar. Además es una <b>app PWA</b>: tus clientes pueden instalarla en el móvil.</p>
 <ol><li>Escribe tu usuario de Instagram y toca <b>Rellenar desde Instagram</b>, o rellena los campos a mano.</li><li>Revisa el nombre, la bio, los servicios, el WhatsApp y las fotos. Elige plantilla y color.</li><li>Publícala o descarga el ZIP.</li></ol>
 <div class="one"><h3>🚀 Publicar</h3><p>Pulsa <b>Publicar en mi Netlify</b>. La primera vez, regístrate o entra en Netlify (gratis) y da permiso. La web se crea en <b>tu propia cuenta</b>. Mientras la pestaña siga abierta, volver a publicar es un solo clic.</p></div>
@@ -455,7 +455,7 @@ const FLAG = {
 es:`<svg viewBox="0 0 750 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="750" height="500" fill="#c60b1e"/><rect y="125" width="750" height="250" fill="#ffc400"/></svg>`,
 en:`<svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0 0L60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0L60 30M60 0L0 30" stroke="#c8102e" stroke-width="3"/><path d="M30 0V30M0 15H60" stroke="#fff" stroke-width="10"/><path d="M30 0V30M0 15H60" stroke="#c8102e" stroke-width="6"/></svg>`};
 const UI = {
-en:{goproT:"See what InstaPro Pro unlocks",activeT:"Your Pro features are unlocked on this device",upTitle:"⭐ InstaPro Pro",upClose:"Close",upIntro:"Pro unlocks:",
+en:{credit:'Made by <a href="https://easylandx.github.io" target="_blank" rel="noopener">easylandx</a>',goproT:"See what InstaPro Pro unlocks",activeT:"Your Pro features are unlocked on this device",upTitle:"⭐ InstaPro Pro",upClose:"Close",upIntro:"Pro unlocks:",
 upList:"<li><b>All 6 templates</b> (Classic and Soft are free).</li><li><b>Up to 8 photos</b> (3 are free).</li><li><b>Fill from Instagram</b>: import your name, bio and photos in one tap.</li>",
 upBuy:"Get InstaPro Pro",upHave:"Already have an unlock code?",upGo:"Activate",upPh:"CODE",upNote:"Your unlock is saved in this browser only, so on another browser or device enter your code again.",
 f_tpl:"The Bold, Elegant, Dark and Gallery templates are Pro features.",f_photos:"Using more than 3 photos is a Pro feature.",f_fill:"Fill from Instagram is a Pro feature.",
@@ -465,7 +465,7 @@ php:"The first time, sign up or log in to Netlify (free) and allow access. The s
 tplLabel:"Template",color:"Colour",preview:"Preview",switchTo:"Cambiar a español",
 badphoto:"One photo could not be read. Try JPG or PNG.",noworker:"Instagram import is not set up yet: add the Worker address.",nouser:"Type your Instagram username first.",reading:"Reading Instagram…",
 done:n=>`Done, ${n} photos added. Check every field before publishing.`,fillfail:"Instagram import failed.",zipdone:"Unzip it, then drag the folder onto app.netlify.com/drop",noclient:"Publishing is not set up yet: add the Netlify Client ID.",toobig:"The photos are too large to keep while signing in. Use fewer photos.",hosted:"Publishing only works at",busy:"Publishing…",live:"Your site is published:",makepublic:"Make it public",manage:"Manage it in Netlify",taken:"That address is already taken. Try another one.",perr:"Publishing failed. Please try again.",denied:"Netlify access was not granted."},
-es:{goproT:"Mira qué desbloquea InstaPro Pro",activeT:"Tus funciones Pro están desbloqueadas en este dispositivo",upTitle:"⭐ InstaPro Pro",upClose:"Cerrar",upIntro:"Pro desbloquea:",
+es:{credit:'Creado por <a href="https://easylandx.github.io" target="_blank" rel="noopener">easylandx</a>',goproT:"Mira qué desbloquea InstaPro Pro",activeT:"Tus funciones Pro están desbloqueadas en este dispositivo",upTitle:"⭐ InstaPro Pro",upClose:"Cerrar",upIntro:"Pro desbloquea:",
 upList:"<li><b>Las 6 plantillas</b> (Clásica y Suave son gratis).</li><li><b>Hasta 8 fotos</b> (3 son gratis).</li><li><b>Rellenar desde Instagram</b>: importa tu nombre, bio y fotos con un toque.</li>",
 upBuy:"Conseguir InstaPro Pro",upHave:"¿Ya tienes un código de desbloqueo?",upGo:"Activar",upPh:"CÓDIGO",upNote:"Tu desbloqueo se guarda solo en este navegador, así que en otro navegador o dispositivo vuelve a escribir tu código.",
 f_tpl:"Las plantillas Atrevida, Elegante, Oscura y Galería son funciones Pro.",f_photos:"Usar más de 3 fotos es una función Pro.",f_fill:"Rellenar desde Instagram es una función Pro.",
