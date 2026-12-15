@@ -15,7 +15,7 @@ input,textarea,select{width:100%;font:inherit;padding:11px;border:1px solid #cbb
 button{width:100%;font:inherit;font-weight:700;padding:14px;margin-top:12px;border:0;border-radius:99px;background:#c2255c;color:#fff;cursor:pointer}
 button.alt{background:#211a1d}
 iframe{width:100%;height:680px;border:8px solid #211a1d;border-radius:32px;background:#fff}
-#msg{overflow-wrap:anywhere;font-weight:600}
+#msg{overflow-wrap:anywhere;font-weight:600;margin:8px 0;min-height:1.5em}
 </style>
 </head>
 <body>
@@ -25,6 +25,7 @@ iframe{width:100%;height:680px;border:8px solid #211a1d;border-radius:32px;backg
 <label for="insta">Instagram username</label><input id="insta" placeholder="lunanails">
 <button id="fill" class="alt">Fill from Instagram</button>
 <small>Business and Creator accounts only. Import only your own.</small>
+<p id="msg" role="status"></p>
 <label for="name">Business name</label><input id="name" placeholder="Luna Nails">
 <label for="bio">Instagram bio (paste it)</label><textarea id="bio" rows="4"></textarea>
 <label for="services">Services, one per line</label><textarea id="services" rows="4" placeholder="Manicure - 20 €"></textarea>
@@ -36,7 +37,6 @@ iframe{width:100%;height:680px;border:8px solid #211a1d;border-radius:32px;backg
 <label for="address">Page address (optional)</label><input id="address" maxlength="50" autocapitalize="none" placeholder="luna-nails"><small>.netlify.app</small>
 <button id="pub">Publish to my Netlify</button>
 <button id="zip" class="alt">Download ZIP</button>
-<p id="msg" role="status"></p>
 <details><summary>Publishing help</summary><p>The first time, sign up or log in to Netlify (free) and allow access. The site is created in your own account. New accounts may keep it private: tap <b>Make it public</b>. Each publish uses 15 of the free plan's 300 monthly credits.</p></details>
 </section>
 <section><iframe id="view" title="Preview"></iframe></section>
@@ -148,8 +148,11 @@ self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.al
 self.addEventListener("fetch",e=>{if(e.request.method==="GET")e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});`);
   return out;
 }
-const ready = () => $("name").value.trim() && $("wa").value.replace(/\D/g,"").length > 7
-  || (say("Add the business name and WhatsApp number first."), false);
+const ready = () => {
+  const miss = !$("name").value.trim() ? "name" : $("wa").value.replace(/\D/g,"").length < 8 ? "wa" : "";
+  if (miss) { say(miss === "name" ? "Add the business name first." : "Add your WhatsApp number with country code, for example +34 600 000 000."); $(miss).focus(); }
+  return !miss;
+};
 
 $("zip").onclick = async () => {
   if (!ready()) return;
