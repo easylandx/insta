@@ -56,12 +56,26 @@ iframe{width:100%;height:680px;border:8px solid #3a1448;border-radius:32px;backg
 #share{background:#25d366}#share svg{width:24px;height:24px;fill:#fff}
 #info{background:#ffc83d;color:#211a1d;text-shadow:none;font:700 italic 24px Georgia,serif}
 #share:focus-visible,#info:focus-visible{outline:3px solid #833ab4;outline-offset:3px}
-#help{width:min(520px,calc(100% - 32px));max-height:85vh;border:0;border-top:10px solid #c2255c;border-radius:16px;padding:20px;background:#fff;color:#211a1d}
-#help::backdrop{background:rgba(58,20,72,.4)}
-#help h2{margin-top:0;color:#c2255c}
+#help,#upgrade{width:min(520px,calc(100% - 32px));max-height:85vh;border:0;border-top:10px solid #c2255c;border-radius:16px;padding:20px;background:#fff;color:#211a1d}
+#help::backdrop,#upgrade::backdrop{background:rgba(58,20,72,.4)}
+#help h2,#upgrade h2{margin-top:0;color:#c2255c}
 #help details{border-bottom:2px solid #ffc83d;padding:10px 0}#help summary{font-weight:700;color:#c2255c;cursor:pointer}
 #help .one{background:#fff3e6;border-radius:12px;padding:4px 14px}
 #helpClose{margin-top:12px}
+.pill{width:auto;height:42px;margin:0;padding:0 16px;border-radius:99px;display:inline-flex;align-items:center;font-weight:800;font-size:.9rem;white-space:nowrap}
+[hidden].pill{display:none!important}
+span.pill{background:#e8f7ee;color:#1d6b3c;border:2px solid #1d6b3c}
+.tp{position:relative}
+body.free .tp.lock::after{content:"PRO";position:absolute;top:-6px;right:-6px;padding:1px 6px;border-radius:99px;background:#ffc83d;color:#3b2d00;font:800 9px/1.5 system-ui,sans-serif;letter-spacing:.05em}
+body.free #fill::after{content:"PRO";margin-left:8px;padding:1px 7px;border-radius:99px;background:#ffc83d;color:#3b2d00;text-shadow:none;font:800 10px/1.5 system-ui,sans-serif;letter-spacing:.05em;vertical-align:middle}
+#upgrade .uphead{display:flex;align-items:center;gap:12px}#upgrade .uphead h2{margin:0 auto 0 0}
+#upclose{width:auto;margin:0;padding:8px 16px}
+.upbuy{display:flex;justify-content:center;align-items:center;margin:14px 0;padding:13px 18px;border-radius:99px;background:var(--btn);color:#fff;font-weight:700;font-size:1rem;text-decoration:none}
+.upbuy:hover{filter:brightness(.92)}.upbuy:focus-visible{outline:3px solid #833ab4;outline-offset:3px}
+.uprow{display:flex;gap:8px;align-items:center}.uprow input{flex:1;min-width:0}.uprow button{width:auto;margin:0;padding:11px 18px}
+#upmsg{margin:8px 0 0;font-weight:600;color:#c2255c;min-height:1.4em}#upfeat{font-weight:700;background:#fff3e6;border-radius:10px;padding:8px 12px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#211a1d;color:#fff;padding:12px 20px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 #uilang{width:42px;height:42px;margin:0;padding:0;border-radius:50%;background:#fff;border:2px solid #c2255c;overflow:hidden;display:block;line-height:0}
 #uilang svg{width:100%;height:100%;display:block}
 #uilang:focus-visible{outline:3px solid #833ab4;outline-offset:3px}
@@ -79,7 +93,7 @@ iframe{width:100%;height:680px;border:8px solid #3a1448;border-radius:32px;backg
 <body>
 <main>
 <div class="top"><div class="brand"><h1><a href="https://easylandx.github.io/insta/"><img src="data:image/png;base64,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" alt="" width="48" height="48"><b>Insta<span>Pro</span></b></a></h1><p class="tag" data-ui="tag">Turn your Instagram into a website and app</p></div>
-<div class="tools"><a id="share" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a><button id="info" type="button" aria-haspopup="dialog">i</button><button id="uilang" type="button">ES</button></div></div>
+<div class="tools"><button id="gopro" type="button" class="pill">⭐ Pro</button><span id="proactive" class="pill" hidden>Pro ✓</span><a id="share" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a><button id="info" type="button" aria-haspopup="dialog">i</button><button id="uilang" type="button">ES</button></div></div>
 <section>
 <label for="insta" data-ui="insta">Instagram username</label><input id="insta" placeholder="lunanails">
 <button id="fill" class="alt" data-ui="fill">Fill from Instagram</button>
@@ -104,10 +118,24 @@ iframe{width:100%;height:680px;border:8px solid #3a1448;border-radius:32px;backg
 <iframe id="view" title="Preview" style="margin-top:16px"></iframe></section>
 </main>
 <dialog id="help" aria-labelledby="helpTitle"><div id="helpText"></div><form method="dialog"><button id="helpClose"></button></form></dialog>
+<dialog id="upgrade" aria-labelledby="upTitle">
+ <div class="uphead"><h2 id="upTitle" data-ui="upTitle">⭐ InstaPro Pro</h2><button id="upclose" type="button" class="alt" data-ui="upClose">Close</button></div>
+ <p id="upfeat" hidden></p>
+ <p data-ui="upIntro">Pro unlocks:</p>
+ <ul data-uih="upList"></ul>
+ <a class="upbuy" id="upbuy" href="https://buy.stripe.com/fZufZg2DZ3OD4UK3fO0Jq0j" target="_blank" rel="noopener" data-ui="upBuy">Get InstaPro Pro</a>
+ <h3 data-ui="upHave">Already have an unlock code?</h3>
+ <div class="uprow"><input id="upcode" autocomplete="off" autocapitalize="characters" spellcheck="false" data-ph="upPh" placeholder="CODE"><button id="upgo" type="button" data-ui="upGo">Activate</button></div>
+ <p id="upmsg" role="status"></p>
+ <small data-ui="upNote">Your unlock is saved in this browser only, so on another browser or device enter your code again.</small>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
 <script>
 const $ = id => document.getElementById(id);
 const L = () => $("lang").value === "es" ? "es" : "en";
 const tr = (k, ...a) => { const v = (UI[L()] || UI.en)[k]; return typeof v === "function" ? v(...a) : v; };
+const FREE_TPLS = ["classic","soft"], PRO_KEY = "instapro_pro_unlocked";
+const isPro = () => { try { return localStorage.getItem(PRO_KEY) === "true"; } catch { return false; } };
 const TPLES = {classic:"Clásica",bold:"Atrevida",elegant:"Elegante",dark:"Oscura",gallery:"Galería",soft:"Suave"};
 
 let photos = [];
@@ -150,7 +178,7 @@ a.b{border-radius:99px;background:${c};color:${fg};box-shadow:0 8px 20px ${c}55}
 function page(live) {
   const v = id => esc($(id).value.trim()), es = $("lang").value === "es";
   const c = $("color").value, wa = $("wa").value.replace(/\D/g,""), fg = lum(c) > .45 ? "#111" : "#fff";
-  const tpl = CSS[$("tpl").value] ? $("tpl").value : "classic";
+  const tpl = CSS[$("tpl").value] && (isPro() || FREE_TPLS.includes($("tpl").value)) ? $("tpl").value : "classic";
   const user = $("insta").value.trim().replace(/^.*instagram\.com\//,"").replace(/[@\/]|\?.*/g,"");
   const list = $("services").value.split("\n").filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join("");
   const src = (p,i) => live ? `photo${i}.jpg` : p;
@@ -178,9 +206,9 @@ function markTpl() {
   $("tpls").style.setProperty("--acc", $("color").value);
 }
 const drawTpls = () => $("tpls").innerHTML = Object.entries(TPLS).map(([k,t]) =>
-  `<button type="button" class="tp" data-t="${k}"><i style="background:${t.bg};--ink:${t.ink}"><b></b><u></u></i>${L()==="es" ? TPLES[k] : t.n}</button>`).join("");
+  `<button type="button" class="tp${FREE_TPLS.includes(k) ? "" : " lock"}" data-t="${k}"><i style="background:${t.bg};--ink:${t.ink}"><b></b><u></u></i>${L()==="es" ? TPLES[k] : t.n}</button>`).join("");
 drawTpls();
-$("tpls").onclick = e => { const b = e.target.closest(".tp"); if (b) { $("tpl").value = b.dataset.t; markTpl(); preview(); } };
+$("tpls").onclick = e => { const b = e.target.closest(".tp"); if (b) { if (!isPro() && !FREE_TPLS.includes(b.dataset.t)) return needPro("tpl"); $("tpl").value = b.dataset.t; markTpl(); preview(); } };
 $("color").addEventListener("input", () => { markTpl(); preview(); });
 const preview = () => $("view").srcdoc = page(false);
 
@@ -193,12 +221,17 @@ async function shrink(file) {
   return cv.toDataURL("image/jpeg",.78);
 }
 $("files").onchange = async e => {
-  try { photos = await Promise.all([...e.target.files].slice(0,8).map(shrink)); preview(); }
+  try {
+    const max = isPro() ? 8 : 3, picked = [...e.target.files];
+    if (picked.length > max) needPro("photos");
+    photos = await Promise.all(picked.slice(0, max).map(shrink)); preview();
+  }
   catch { say(tr("badphoto")); }
 };
 
 const WORKER = "https://instapro.paniaguai.workers.dev"; // your Cloudflare Worker address, e.g. https://instapro.yourname.workers.dev
 $("fill").onclick = async () => {
+  if (!needPro("fill", () => $("fill").click())) return;
   const user = $("insta").value.trim().replace(/^.*instagram\.com\//,"").replace(/\?.*|[@\/\s]/g,"");
   if (!WORKER) return say(tr("noworker"));
   if (!user) return say(tr("nouser"));
@@ -366,8 +399,9 @@ en:{share:"Turn your Instagram into a website with InstaPro:",label:"Share on Wh
 <p>InstaPro turns your Instagram business profile into your own one-page website, with no coding or design work. It is also a <b>PWA app</b>: your customers can install it on their phone.</p>
 <ol><li>Type your Instagram username and tap <b>Fill from Instagram</b>, or fill in the fields by hand.</li><li>Check the name, bio, services, WhatsApp number and photos. Pick a template and a colour.</li><li>Publish it, or download the ZIP.</li></ol>
 <div class="one"><h3>🚀 Publishing</h3><p>Press <b>Publish to my Netlify</b>. The first time, sign up or log in to Netlify (free) and allow access. The site is created in <b>your own account</b>. While the tab stays open, publishing again is one click.</p></div>
-<details><summary>Fill from Instagram</summary><p>It reads the public information of your profile: name, bio, link and latest photos. It works with <b>Business and Creator accounts only</b>, and you should import <b>only your own</b>. Always check every field before publishing: prices, phone number and address are guessed from your bio.</p></details>
+<details><summary>Fill from Instagram (Pro)</summary><p>It reads the public information of your profile: name, bio, link and latest photos. It works with <b>Business and Creator accounts only</b>, and you should import <b>only your own</b>. Always check every field before publishing: prices, phone number and address are guessed from your bio.</p></details>
 <details><summary>The WhatsApp button on your site</summary><p>Type your number with the country code, for example +34 600 000 000. Your page gets a big <b>Book on WhatsApp</b> button that opens a chat with you. Leave the number empty and the button is not shown.</p></details>
+<details><summary>Free and Pro</summary><p><b>Free:</b> the Classic and Soft templates and up to 3 photos. <b>Pro</b> unlocks all 6 templates, up to 8 photos and <b>Fill from Instagram</b>. Features that need Pro show a small <b>PRO</b> badge. Tap one, then use the checkout button, or type your unlock code and tap <b>Activate</b>. Your unlock is saved in this browser only, so on another browser or device enter your code again.</p><p>The "Made with InstaPro" link at the bottom of your page is always there, free or Pro.</p></details>
 <details><summary>Your page is also an app (PWA)</summary><p>Every page you make is a PWA, a web app that can be installed. It comes with its own icon (your first photo, or your colour with the first letter of your name), keeps working offline after the first visit and opens full screen.</p><p>On Android, open the menu in Chrome and tap <b>Install app</b>. On iPhone, open the page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</p></details>
 <details><summary>Choose your page address</summary><p>Type it before publishing, for example <b>luna-nails</b>.netlify.app. Leave it empty to use your business name. If an address is taken, try another. Changing it later renames your site and the old link stops working.</p><p>For your own domain, such as lunanails.com, buy one and add it in Netlify through <b>Manage it in Netlify</b>.</p></details>
 <details><summary>Only you can see your page?</summary><p>New Netlify accounts keep sites private. After publishing, tap <b>Make it public</b> and choose <b>Public</b>. To make future sites public automatically, go in Netlify to <b>Team settings → General → Visitor access</b>.</p><p>Check your link in a private window: it should open without signing in.</p></details>
@@ -380,8 +414,9 @@ es:{share:"Convierte tu Instagram en una web con InstaPro:",label:"Compartir por
 <p>InstaPro convierte tu perfil de empresa de Instagram en tu propia web de una página, sin programar ni diseñar. Además es una <b>app PWA</b>: tus clientes pueden instalarla en el móvil.</p>
 <ol><li>Escribe tu usuario de Instagram y toca <b>Rellenar desde Instagram</b>, o rellena los campos a mano.</li><li>Revisa el nombre, la bio, los servicios, el WhatsApp y las fotos. Elige plantilla y color.</li><li>Publícala o descarga el ZIP.</li></ol>
 <div class="one"><h3>🚀 Publicar</h3><p>Pulsa <b>Publicar en mi Netlify</b>. La primera vez, regístrate o entra en Netlify (gratis) y da permiso. La web se crea en <b>tu propia cuenta</b>. Mientras la pestaña siga abierta, volver a publicar es un solo clic.</p></div>
-<details><summary>Rellenar desde Instagram</summary><p>Lee la información pública de tu perfil: nombre, bio, enlace y últimas fotos. Solo funciona con <b>cuentas Business y Creator</b>, e importa <b>solo la tuya</b>. Revisa siempre cada campo antes de publicar: los precios, el teléfono y la dirección se deducen de tu bio.</p></details>
+<details><summary>Rellenar desde Instagram (Pro)</summary><p>Lee la información pública de tu perfil: nombre, bio, enlace y últimas fotos. Solo funciona con <b>cuentas Business y Creator</b>, e importa <b>solo la tuya</b>. Revisa siempre cada campo antes de publicar: los precios, el teléfono y la dirección se deducen de tu bio.</p></details>
 <details><summary>El botón de WhatsApp en tu web</summary><p>Escribe tu número con el prefijo del país, por ejemplo +34 600 000 000. Tu página tendrá un botón grande <b>Reservar por WhatsApp</b> que abre un chat contigo. Si dejas el número vacío, el botón no aparece.</p></details>
+<details><summary>Gratis y Pro</summary><p><b>Gratis:</b> las plantillas Clásica y Suave y hasta 3 fotos. <b>Pro</b> desbloquea las 6 plantillas, hasta 8 fotos y <b>Rellenar desde Instagram</b>. Las funciones que requieren Pro muestran una pequeña etiqueta <b>PRO</b>. Pulsa una y usa el botón de pago, o escribe tu código de desbloqueo y pulsa <b>Activar</b>. Tu desbloqueo se guarda solo en este navegador, así que en otro navegador o dispositivo vuelve a escribir tu código.</p><p>El enlace "Made with InstaPro" al final de tu página siempre está, seas gratis o Pro.</p></details>
 <details><summary>Tu página también es una app (PWA)</summary><p>Cada página que creas es una PWA, una app web que se puede instalar. Tiene su propio icono (tu primera foto, o tu color con la inicial de tu nombre), sigue funcionando sin conexión después de la primera visita y se abre a pantalla completa.</p><p>En Android, abre el menú de Chrome y toca <b>Instalar app</b>. En iPhone, abre la página en Safari, toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>.</p></details>
 <details><summary>Elige la dirección de tu página</summary><p>Escríbela antes de publicar, por ejemplo <b>luna-nails</b>.netlify.app. Déjala vacía para usar el nombre de tu negocio. Si está ocupada, prueba otra. Si la cambias después, tu web se renombra y el enlace anterior deja de funcionar.</p><p>Para un dominio propio, como lunanails.com, cómpralo y añádelo en Netlify desde <b>Gestiónala en Netlify</b>.</p></details>
 <details><summary>¿Solo tú ves tu página?</summary><p>Las cuentas nuevas de Netlify dejan las webs en privado. Después de publicar, toca <b>Hazla pública</b> y elige <b>Public</b>. Para que las próximas sean públicas, ve en Netlify a <b>Team settings → General → Visitor access</b>.</p><p>Prueba el enlace en una ventana privada: debe abrirse sin iniciar sesión.</p></details>
@@ -417,16 +452,79 @@ const FLAG = {
 es:`<svg viewBox="0 0 750 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="750" height="500" fill="#c60b1e"/><rect y="125" width="750" height="250" fill="#ffc400"/></svg>`,
 en:`<svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0 0L60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0L60 30M60 0L0 30" stroke="#c8102e" stroke-width="3"/><path d="M30 0V30M0 15H60" stroke="#fff" stroke-width="10"/><path d="M30 0V30M0 15H60" stroke="#c8102e" stroke-width="6"/></svg>`};
 const UI = {
-en:{tag:"Turn your Instagram into a website and app",insta:"Instagram username",fill:"Fill from Instagram",fillnote:"Business and Creator accounts only. Import only your own.",name:"Business name",bio:"Instagram bio (paste it)",services:"Services, one per line",svcph:"Manicure - 20 €",wa:"WhatsApp number with country code",addr:"Address (optional)",files:"Photos (up to 8, the first is the cover)",lang:"Language (app and website)",address:"Page address (optional)",pub:"Publish to my Netlify",zip:"Download ZIP",phs:"Publishing help",
+en:{goproT:"See what InstaPro Pro unlocks",activeT:"Your Pro features are unlocked on this device",upTitle:"⭐ InstaPro Pro",upClose:"Close",upIntro:"Pro unlocks:",
+upList:"<li><b>All 6 templates</b> (Classic and Soft are free).</li><li><b>Up to 8 photos</b> (3 are free).</li><li><b>Fill from Instagram</b>: import your name, bio and photos in one tap.</li>",
+upBuy:"Get InstaPro Pro",upHave:"Already have an unlock code?",upGo:"Activate",upPh:"CODE",upNote:"Your unlock is saved in this browser only, so on another browser or device enter your code again.",
+f_tpl:"The Bold, Elegant, Dark and Gallery templates are Pro features.",f_photos:"Using more than 3 photos is a Pro feature.",f_fill:"Fill from Instagram is a Pro feature.",
+upBad:"That code is not valid. Check it and try again.",upSave:"Could not save the unlock in this browser. Allow storage and try again.",unlocked:"Pro unlocked ✓",badUrl:"That unlock code is not valid.",
+tag:"Turn your Instagram into a website and app",insta:"Instagram username",fill:"Fill from Instagram",fillnote:"Business and Creator accounts only. Import only your own.",name:"Business name",bio:"Instagram bio (paste it)",services:"Services, one per line",svcph:"Manicure - 20 €",wa:"WhatsApp number with country code",addr:"Address (optional)",files:"Photos (3 free, up to 8 with Pro; the first is the cover)",lang:"Language (app and website)",address:"Page address (optional)",pub:"Publish to my Netlify",zip:"Download ZIP",phs:"Publishing help",
 php:"The first time, sign up or log in to Netlify (free) and allow access. The site is created in your own account. New accounts may keep it private: tap <b>Make it public</b>. Each publish uses 15 of the free plan's 300 monthly credits.",
 tplLabel:"Template",color:"Colour",preview:"Preview",switchTo:"Cambiar a español",
 badphoto:"One photo could not be read. Try JPG or PNG.",noworker:"Instagram import is not set up yet: add the Worker address.",nouser:"Type your Instagram username first.",reading:"Reading Instagram…",
 done:n=>`Done, ${n} photos added. Check every field before publishing.`,fillfail:"Instagram import failed.",zipdone:"Unzip it, then drag the folder onto app.netlify.com/drop",noclient:"Publishing is not set up yet: add the Netlify Client ID.",toobig:"The photos are too large to keep while signing in. Use fewer photos.",hosted:"Publishing only works at",busy:"Publishing…",live:"Your site is published:",makepublic:"Make it public",manage:"Manage it in Netlify",taken:"That address is already taken. Try another one.",perr:"Publishing failed. Please try again.",denied:"Netlify access was not granted."},
-es:{tag:"Convierte tu Instagram en una web y una app",insta:"Usuario de Instagram",fill:"Rellenar desde Instagram",fillnote:"Solo cuentas Business y Creator. Importa solo la tuya.",name:"Nombre del negocio",bio:"Bio de Instagram (pégala)",services:"Servicios, uno por línea",svcph:"Manicura - 20 €",wa:"WhatsApp con prefijo del país",addr:"Dirección (opcional)",files:"Fotos (hasta 8, la primera es la portada)",lang:"Idioma (app y web)",address:"Dirección de tu página (opcional)",pub:"Publicar en mi Netlify",zip:"Descargar ZIP",phs:"Ayuda para publicar",
+es:{goproT:"Mira qué desbloquea InstaPro Pro",activeT:"Tus funciones Pro están desbloqueadas en este dispositivo",upTitle:"⭐ InstaPro Pro",upClose:"Cerrar",upIntro:"Pro desbloquea:",
+upList:"<li><b>Las 6 plantillas</b> (Clásica y Suave son gratis).</li><li><b>Hasta 8 fotos</b> (3 son gratis).</li><li><b>Rellenar desde Instagram</b>: importa tu nombre, bio y fotos con un toque.</li>",
+upBuy:"Conseguir InstaPro Pro",upHave:"¿Ya tienes un código de desbloqueo?",upGo:"Activar",upPh:"CÓDIGO",upNote:"Tu desbloqueo se guarda solo en este navegador, así que en otro navegador o dispositivo vuelve a escribir tu código.",
+f_tpl:"Las plantillas Atrevida, Elegante, Oscura y Galería son funciones Pro.",f_photos:"Usar más de 3 fotos es una función Pro.",f_fill:"Rellenar desde Instagram es una función Pro.",
+upBad:"Ese código no es válido. Revísalo e inténtalo de nuevo.",upSave:"No se pudo guardar el desbloqueo en este navegador. Permite el almacenamiento e inténtalo de nuevo.",unlocked:"Pro desbloqueado ✓",badUrl:"Ese código de desbloqueo no es válido.",
+tag:"Convierte tu Instagram en una web y una app",insta:"Usuario de Instagram",fill:"Rellenar desde Instagram",fillnote:"Solo cuentas Business y Creator. Importa solo la tuya.",name:"Nombre del negocio",bio:"Bio de Instagram (pégala)",services:"Servicios, uno por línea",svcph:"Manicura - 20 €",wa:"WhatsApp con prefijo del país",addr:"Dirección (opcional)",files:"Fotos (3 gratis, hasta 8 con Pro; la primera es la portada)",lang:"Idioma (app y web)",address:"Dirección de tu página (opcional)",pub:"Publicar en mi Netlify",zip:"Descargar ZIP",phs:"Ayuda para publicar",
 php:"La primera vez, regístrate o entra en Netlify (gratis) y da permiso. La web se crea en tu propia cuenta. Las cuentas nuevas pueden dejarla en privado: toca <b>Hazla pública</b>. Cada publicación gasta 15 de los 300 créditos mensuales del plan gratuito.",
 tplLabel:"Plantilla",color:"Color",preview:"Vista previa",switchTo:"Switch to English",
 badphoto:"No se pudo leer una foto. Prueba con JPG o PNG.",noworker:"La importación de Instagram aún no está configurada: añade la dirección del Worker.",nouser:"Escribe primero tu usuario de Instagram.",reading:"Leyendo Instagram…",
 done:n=>`Listo, ${n} fotos añadidas. Revisa cada campo antes de publicar.`,fillfail:"No se pudo importar de Instagram.",zipdone:"Descomprímelo y arrastra la carpeta a app.netlify.com/drop",noclient:"La publicación aún no está configurada: añade el Client ID de Netlify.",toobig:"Las fotos son demasiado grandes para guardarlas al iniciar sesión. Usa menos fotos.",hosted:"Solo se puede publicar desde",busy:"Publicando…",live:"Tu web está publicada:",makepublic:"Hazla pública",manage:"Gestiónala en Netlify",taken:"Esa dirección ya está ocupada. Prueba con otra.",perr:"No se pudo publicar. Inténtalo de nuevo.",denied:"No se concedió acceso a Netlify."}};
+/* FREE vs PRO. The code is checked in the browser and the unlock is saved only in this browser. */
+const BUY_URL = "https://buy.stripe.com/fZufZg2DZ3OD4UK3fO0Jq0j", PRO_CODES = ["INSTAPRO"];
+const validCode = c => PRO_CODES.includes(String(c || "").trim().toUpperCase());
+const ga = (n, p) => { try { gtag("event", n, p || {}); } catch {} };
+let proPending = null, toastT;
+const toast = t => { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 3200); };
+function applyPro() {
+  const p = isPro();
+  document.body.classList.toggle("free", !p);
+  $("proactive").hidden = !p; $("gopro").hidden = p;
+  $("proactive").title = tr("activeT"); $("gopro").title = tr("goproT");
+}
+function openUpgrade(feat) {
+  const el = $("upfeat"), f = {tpl:"f_tpl", photos:"f_photos", fill:"f_fill"}[feat];
+  el.textContent = f ? tr(f) : ""; el.hidden = !f;
+  $("upmsg").textContent = ""; $("upcode").value = "";
+  if (!$("upgrade").open) $("upgrade").showModal();
+  ga("instapro_paywall", {feature: feat || "menu"});
+}
+function needPro(feat, resume) { // true when Pro is active; otherwise opens the upgrade window and remembers what to run after Activate
+  if (isPro()) return true;
+  proPending = resume || null; openUpgrade(feat); return false;
+}
+function activatePro() {
+  if (!validCode($("upcode").value)) return void ($("upmsg").textContent = tr("upBad"));
+  try { localStorage.setItem(PRO_KEY, "true"); } catch {}
+  if (!isPro()) return void ($("upmsg").textContent = tr("upSave"));
+  const run = proPending; proPending = null;
+  applyPro(); $("upgrade").close(); toast(tr("unlocked")); ga("instapro_unlock", {via: "code"});
+  if (run) setTimeout(run, 0); // opens the feature that was clicked, no reload
+}
+$("upgo").onclick = activatePro;
+$("upcode").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); activatePro(); } };
+$("upbuy").addEventListener("click", () => ga("instapro_buy_click"));
+$("gopro").onclick = () => openUpgrade();
+$("upclose").onclick = () => $("upgrade").close();
+$("upgrade").addEventListener("close", () => { proPending = null; });
+$("upgrade").addEventListener("click", e => {
+  const r = $("upgrade").getBoundingClientRect();
+  if (e.target === $("upgrade") && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) $("upgrade").close();
+});
+(function () { // auto-unlock after paying: https://easylandx.github.io/insta/?code=instapro
+  try {
+    const q = new URLSearchParams(location.search), c = q.get("code");
+    if (c === null) return;
+    if (validCode(c)) {
+      try { localStorage.setItem(PRO_KEY, "true"); } catch {}
+      q.delete("code"); const r = q.toString();
+      history.replaceState(null, "", location.pathname + (r ? "?" + r : "") + location.hash);
+      if (isPro()) { toast(tr("unlocked")); ga("instapro_unlock", {via: "url"}); }
+    } else toast(tr("badUrl"));
+  } catch {}
+})();
 /* one language for the whole app and the website it makes */
 function applyLang() {
   document.documentElement.lang = L();
@@ -437,7 +535,7 @@ function applyLang() {
   $("uilang").innerHTML = FLAG[L() === "es" ? "en" : "es"]; /* shows the flag of the language you will switch to */
   $("uilang").title = $("uilang").ariaLabel = tr("switchTo");
   if (!$("msg").querySelector("a")) say("");
-  drawTpls(); markTpl(); renderHelp();
+  applyPro(); drawTpls(); markTpl(); renderHelp();
 }
 $("lang").addEventListener("change", applyLang);
 $("uilang").onclick = () => { $("lang").value = L() === "es" ? "en" : "es"; applyLang(); preview(); };
