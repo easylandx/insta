@@ -47,7 +47,8 @@ const $ = id => document.getElementById(id);
 let photos = [];
 const say = t => $("msg").textContent = t;
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const slug = () => $("name").value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40) || "my-business";
+const bizName = () => $("name").value.trim() || $("insta").value.trim().replace(/^.*instagram\.com\//,"").replace(/^@/,"").replace(/[\/?].*$/,"") || "My page";
+const slug = () => bizName().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40) || "my-business";
 
 function page(live) {
   const v = id => esc($(id).value.trim()), es = $("lang").value === "es";
@@ -57,7 +58,7 @@ function page(live) {
   const src = (p,i) => live ? `photo${i}.jpg` : p;
   return `<!doctype html><html lang="${es?"es":"en"}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${v("name")}</title><meta name="theme-color" content="${c}">
+<title>${esc(bizName())}</title><meta name="theme-color" content="${c}">
 ${live?'<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">':""}
 <style>*{box-sizing:border-box}body{margin:0;font:17px/1.6 system-ui,sans-serif;background:#fffaf7;color:#201b1d;padding:calc(32px + env(safe-area-inset-top)) 24px calc(48px + env(safe-area-inset-bottom))}
 main{max-width:640px;margin:auto;text-align:center}h1{font-size:2.2rem;line-height:1.15;margin:20px 0 8px;color:${c}}
@@ -65,8 +66,8 @@ img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:20px}.g{display:gri
 ul{list-style:none;padding:0}li{padding:12px;border-bottom:1px solid #0002}
 a.b{display:block;margin:12px 0;padding:15px;border-radius:99px;background:${c};color:#fff;font-weight:700;text-decoration:none;text-shadow:0 1px 2px #0008}
 a{color:inherit}small{display:block;margin-top:32px;opacity:.6}</style></head><body><main>
-${photos[0]?`<img src="${src(photos[0],0)}" alt="${v("name")}">`:""}
-<h1>${v("name")}</h1><p style="white-space:pre-line">${v("bio")}</p>
+${photos[0]?`<img src="${src(photos[0],0)}" alt="${esc(bizName())}">`:""}
+<h1>${esc(bizName())}</h1><p style="white-space:pre-line">${v("bio")}</p>
 ${wa?`<a class="b" href="https://wa.me/${wa}">${es?"Reservar por WhatsApp":"Book on WhatsApp"}</a>`:""}
 ${list?`<h2>${es?"Servicios":"Services"}</h2><ul>${list}</ul>`:""}
 <div class="g">${photos.slice(1).map((p,i)=>`<img src="${src(p,i+1)}" alt="">`).join("")}</div>
@@ -127,12 +128,12 @@ function icon(size) {
   x.fillStyle = $("color").value; x.fillRect(0,0,size,size);
   x.fillStyle = "#fff"; x.font = `bold ${size*.55}px system-ui`;
   x.textAlign = "center"; x.textBaseline = "middle";
-  x.fillText($("name").value.trim()[0].toUpperCase(), size/2, size/2);
+  x.fillText(bizName()[0].toUpperCase(), size/2, size/2);
   return cv.toDataURL("image/png").split(",")[1];
 }
 
 async function build() {
-  const out = {}, name = $("name").value.trim(), ver = Date.now();
+  const out = {}, name = bizName(), ver = Date.now();
   const bin = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
   const add = (f, d) => out[f] = typeof d === "string" ? new TextEncoder().encode(d) : d;
   add("index.html", page(true));
@@ -148,11 +149,7 @@ self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.al
 self.addEventListener("fetch",e=>{if(e.request.method==="GET")e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});`);
   return out;
 }
-const ready = () => {
-  const miss = !$("name").value.trim() ? "name" : $("wa").value.replace(/\D/g,"").length < 8 ? "wa" : "";
-  if (miss) { say(miss === "name" ? "The business name field looks empty to the app. Type it again." : `WhatsApp needs at least 8 digits with the country code. The app read: "${$("wa").value}"`); $(miss).focus(); }
-  return !miss;
-};
+const ready = () => true;
 
 $("zip").onclick = async () => {
   if (!ready()) return;
@@ -184,7 +181,7 @@ async function api(path, method="GET", body, type="application/json") {
   return r.json();
 }
 async function getSite() {
-  const wanted = $("address").value, name = $("name").value.trim();
+  const wanted = $("address").value, name = bizName();
   let saved; try { saved = JSON.parse(store("localStorage","ip_site")); } catch {}
   const remember = s => (store("localStorage","ip_site",JSON.stringify({id:s.id, name, site:s.name})), s);
   const taken = e => { throw e.status === 422 ? Object.assign(e,{taken:true}) : e; };
