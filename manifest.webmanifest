@@ -1,0 +1,19 @@
+{
+  "id": "/insta/",
+  "name": "InstaPro by EasyLandX",
+  "short_name": "InstaPro",
+  "description": "Turn your Instagram into a one-page website.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#faf6f2",
+  "theme_color": "#c2255c",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

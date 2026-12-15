@@ -4,6 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>InstaPro: your Instagram, now a website</title>
+<meta name="description" content="Paste your Instagram handle and get a one-page website. Publish it free on your own Netlify account.">
+<meta name="theme-color" content="#c2255c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="InstaPro">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="InstaPro by EasyLandX">
+<meta property="og:title" content="InstaPro: your Instagram, now a website">
+<meta property="og:description" content="Paste your handle, get a one-page site and publish it free.">
+<meta property="og:url" content="https://easylandx.github.io/insta/">
+<meta property="og:image" content="https://easylandx.github.io/insta/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="InstaPro: your Instagram, now a website">
+<meta name="twitter:description" content="Paste your handle, get a one-page site and publish it free.">
+<meta name="twitter:image" content="https://easylandx.github.io/insta/og.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -247,5 +269,6 @@ if (back.has("access_token") || back.has("error")) {
 }
 preview();
 </script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>
