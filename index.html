@@ -73,7 +73,7 @@ ${list?`<h2>${es?"Servicios":"Services"}</h2><ul>${list}</ul>`:""}
 <div class="g">${photos.slice(1).map((p,i)=>`<img src="${src(p,i+1)}" alt="">`).join("")}</div>
 ${v("addr")?`<p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent($("addr").value)}">📍 ${v("addr")}</a></p>`:""}
 ${user?`<p><a href="https://instagram.com/${encodeURIComponent(user)}">Instagram @${esc(user)}</a></p>`:""}
-<small>Made with InstaPro</small></main>
+<small><a href="https://easylandx.github.io/insta/?utm_source=madewith&amp;utm_medium=footer&amp;utm_content=${slug()}" target="_blank" rel="noopener">Made with InstaPro</a></small></main>
 ${live?'<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")<\/script>':""}
 </body></html>`;
 }
