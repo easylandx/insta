@@ -91,7 +91,7 @@ $("files").onchange = async e => {
   catch { say("One photo could not be read. Try JPG or PNG."); }
 };
 
-const WORKER = ""; // your Cloudflare Worker address, e.g. https://instapro.yourname.workers.dev
+const WORKER = "https://instapro.paniaguai.workers.dev"; // your Cloudflare Worker address, e.g. https://instapro.yourname.workers.dev
 $("fill").onclick = async () => {
   const user = $("insta").value.trim().replace(/^.*instagram\.com\//,"").replace(/\?.*|[@\/\s]/g,"");
   if (!WORKER) return say("Instagram import is not set up yet: add the Worker address.");
