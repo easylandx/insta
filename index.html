@@ -150,7 +150,7 @@ self.addEventListener("fetch",e=>{if(e.request.method==="GET")e.respondWith(fetc
 }
 const ready = () => {
   const miss = !$("name").value.trim() ? "name" : $("wa").value.replace(/\D/g,"").length < 8 ? "wa" : "";
-  if (miss) { say(miss === "name" ? "Add the business name first." : "Add your WhatsApp number with country code, for example +34 600 000 000."); $(miss).focus(); }
+  if (miss) { say(miss === "name" ? "The business name field looks empty to the app. Type it again." : `WhatsApp needs at least 8 digits with the country code. The app read: "${$("wa").value}"`); $(miss).focus(); }
   return !miss;
 };
 
