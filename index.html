@@ -125,7 +125,7 @@ function page(live) {
   return `<!doctype html><html lang="${es?"es":"en"}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(bizName())}</title><meta name="theme-color" content="${c}">
-${live?'<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">':""}
+${live?'<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">':""}
 <style>*{box-sizing:border-box}body{margin:0;font:17px/1.6 system-ui,sans-serif;padding:calc(32px + env(safe-area-inset-top)) 24px calc(48px + env(safe-area-inset-bottom))}
 main{max-width:640px;margin:auto}img{display:block;width:100%;object-fit:cover}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g img{aspect-ratio:1;border-radius:20px}
 ul{list-style:none;padding:0}li{padding:12px}a.b{display:block;margin:12px 0;padding:15px;font-weight:700;text-align:center;text-decoration:none}
@@ -194,13 +194,21 @@ $("fill").onclick = async () => {
   $("fill").disabled = false;
 };
 
-function icon(size) {
+async function icon(size) {
   const cv = document.createElement("canvas"); cv.width = cv.height = size;
   const x = cv.getContext("2d");
   x.fillStyle = $("color").value; x.fillRect(0,0,size,size);
-  x.fillStyle = "#fff"; x.font = `bold ${size*.55}px system-ui`;
-  x.textAlign = "center"; x.textBaseline = "middle";
-  x.fillText(bizName()[0].toUpperCase(), size/2, size/2);
+  let drawn = false;
+  if (photos[0]) try { // the first photo (the Instagram profile picture after an import), centred and cropped square
+    const img = await createImageBitmap(await (await fetch(photos[0])).blob());
+    const k = Math.max(size/img.width, size/img.height), w = img.width*k, h = img.height*k;
+    x.drawImage(img, (size-w)/2, (size-h)/2, w, h); drawn = true;
+  } catch {}
+  if (!drawn) {
+    x.fillStyle = "#fff"; x.font = `bold ${size*.55}px system-ui`;
+    x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText(bizName()[0].toUpperCase(), size/2, size/2);
+  }
   return cv.toDataURL("image/png").split(",")[1];
 }
 
@@ -210,7 +218,8 @@ async function build() {
   const add = (f, d) => out[f] = typeof d === "string" ? new TextEncoder().encode(d) : d;
   add("index.html", page(true));
   photos.forEach((p,i) => add(`photo${i}.jpg`, bin(p.split(",")[1])));
-  [192,512].forEach(s => add(`icon-${s}.png`, bin(icon(s))));
+  for (const s of [192,512]) add(`icon-${s}.png`, bin(await icon(s)));
+  add("apple-touch-icon.png", bin(await icon(180)));
   add("manifest.webmanifest", JSON.stringify({name, short_name:name.slice(0,12), start_url:"./", display:"standalone", background_color:"#fffaf7", theme_color:$("color").value,
     icons:[192,512].map(s => ({src:`icon-${s}.png`, sizes:`${s}x${s}`, type:"image/png"}))}));
   const files = ["./","index.html","manifest.webmanifest",...photos.map((_,i)=>`photo${i}.jpg`)];
