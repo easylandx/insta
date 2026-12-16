@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>InstaPro: your Instagram, now a website</title>
-<meta name="description" content="Paste your Instagram handle and get a one-page website. Publish it free on your own Netlify account.">
+<meta name="description" content="Paste your Instagram handle and get a one-page website. Publish it free on your own Netlify or Vercel account.">
 <meta name="theme-color" content="#c2255c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -44,6 +44,7 @@ details summary{color:#c2255c;cursor:pointer;font-weight:600}#msg a,#pubmsg a{co
 label{display:block;font-weight:600;margin:12px 0 4px}
 input,textarea,select{width:100%;font:inherit;padding:11px;border:1px solid #cbbfc3;border-radius:10px;background:#fff;color:inherit}
 button{width:100%;font:inherit;font-weight:700;padding:14px;margin-top:12px;border:0;border-radius:99px;background:var(--btn);color:#fff;text-shadow:0 1px 2px #0004;cursor:pointer}
+.pubrow{display:flex;flex-wrap:wrap;gap:0 10px}.pubrow button{flex:1 1 200px;width:auto}
 button.alt{background:#fff;color:#c2255c;border:2px solid #c2255c;text-shadow:none}
 iframe{width:100%;height:680px;border:8px solid #3a1448;border-radius:32px;background:#fff}
 #msg{overflow-wrap:anywhere;font-weight:600;margin:8px 0;min-height:1.5em}
@@ -108,9 +109,9 @@ body.free #fill::after{content:"PRO";margin-left:8px;padding:1px 7px;border-radi
 <label for="addr" data-ui="addr">Address (optional)</label><input id="addr">
 <label for="files" data-ui="files">Photos (up to 8, the first is the cover)</label><input id="files" type="file" accept="image/*" multiple>
 <label for="lang" data-ui="lang">Language (app and website)</label><select id="lang"><option value="en">English</option><option value="es">Español</option></select>
-<label for="address" data-ui="address">Page address (optional)</label><input id="address" maxlength="50" autocapitalize="none" placeholder="luna-nails"><small>.netlify.app</small>
+<label for="address" data-ui="address">Page address (optional)</label><input id="address" maxlength="50" autocapitalize="none" placeholder="luna-nails"><small id="suffix">.netlify.app</small>
 <p id="pubmsg" role="status"></p>
-<button id="pub" data-ui="pub">Publish to my Netlify</button>
+<div class="pubrow"><button id="pub" data-ui="pub">Publish to my Netlify</button><button id="vpub" type="button" data-ui="vpub">Publish to my Vercel</button></div>
 <button id="zip" class="alt" data-ui="zip">Download ZIP</button>
 <details><summary data-ui="phs">Publishing help</summary><p data-uih="php">The first time, sign up or log in to Netlify (free) and allow access. The site is created in your own account. New accounts may keep it private: tap <b>Make it public</b>. Each publish uses 15 of the free plan's 300 monthly credits.</p></details>
 </section>
@@ -380,14 +381,82 @@ async function publish(canSignIn) {
 $("pub").onclick = () => publish(true);
 $("address").oninput = e => e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,"");
 
+/* Vercel: OAuth code -> Worker -> short-lived token -> deployment from the browser */
+const WORKER_V = "https://instapro.paniaguai.workers.dev"; // Vercel routes
+const VERCEL_SLUG = "instapro";
+const VERCEL_REDIRECT = "https://easylandx.github.io/insta/"; // must match the integration's Redirect URL exactly
+let viaProxy = false;
+async function vapi(path, body) {
+  const team = store("sessionStorage","ip_vteam");
+  if (team) path += (path.includes("?") ? "&" : "?") + "teamId=" + encodeURIComponent(team);
+  const opt = {method: body ? "POST" : "GET", body, headers:{Authorization:"Bearer " + store("sessionStorage","ip_vtoken"), ...(body ? {"Content-Type":"application/json"} : {})}};
+  const relay = () => fetch(WORKER_V + "/api/vercel-proxy?path=" + encodeURIComponent(path), opt);
+  let r;
+  if (viaProxy) r = await relay();
+  else try { r = await fetch("https://api.vercel.com" + path, opt); } catch { viaProxy = true; r = await relay(); }
+  if (!r.ok) throw Object.assign(new Error("Vercel " + r.status), {status:r.status});
+  return r.json();
+}
+function authorizeVercel() {
+  const state = "vi." + crypto.randomUUID();
+  store("sessionStorage","ip_vstate",state);
+  if (!store("sessionStorage","ip_draft",JSON.stringify({v:fields.map(f => $(f).value), photos}))) return sayBoth(tr("toobig"));
+  location.assign(`https://vercel.com/integrations/${VERCEL_SLUG}/new?` + new URLSearchParams({state}));
+}
+const b64 = bytes => { let s = ""; for (let i=0; i<bytes.length; i+=32768) s += String.fromCharCode(...bytes.subarray(i,i+32768)); return btoa(s); };
+async function deployVercel(name) {
+  const files = Object.entries(await build()).map(([file,bytes]) => ({file, data:b64(bytes), encoding:"base64"}));
+  let d = await vapi("/v13/deployments?skipAutoDetectionConfirmation=1", JSON.stringify({name, files, target:"production", projectSettings:{framework:null}}));
+  for (let i=0; i<60 && d.readyState !== "READY"; i++) {
+    if (d.readyState === "ERROR" || d.readyState === "CANCELED") throw new Error("deploy error");
+    await new Promise(done => setTimeout(done,1000));
+    d = await vapi("/v13/deployments/" + d.id);
+  }
+  if (d.readyState !== "READY") throw new Error("timeout");
+}
+/* the real public address: Vercel adds a suffix when <name>.vercel.app belongs to someone else */
+async function vercelHost(name) {
+  const list = (await vapi(`/v9/projects/${name}/domains`)).domains || [];
+  const own = list.find(x => x.name.endsWith(".vercel.app") && !x.redirect);
+  return own ? own.name : name + ".vercel.app";
+}
+async function publishVercel(canSignIn) {
+  if (location.origin + location.pathname.replace(/(index\.html)?$/,"").replace(/\/$/,"") !== REDIRECT) return sayBoth(tr("hosted") + " " + REDIRECT);
+  if (!store("sessionStorage","ip_vtoken")) return authorizeVercel();
+  $("vpub").disabled = $("pub").disabled = true; sayBoth(tr("busy"));
+  try {
+    let saved; try { saved = JSON.parse(store("localStorage","ip_vsite")); } catch {}
+    const wanted = $("address").value;
+    let name = wanted || (saved && saved.biz === bizName() ? saved.name : slug());
+    let exists = true;
+    try { await vapi("/v9/projects/" + name); } catch (e) { if (e.status !== 404) throw e; exists = false; }
+    /* never overwrite an unrelated project without asking */
+    if (exists && !(saved && saved.name === name && saved.biz === bizName()) && !confirm(tr("replace")(name))) return sayBoth("");
+    await deployVercel(name);
+    store("localStorage","ip_vsite",JSON.stringify({name, biz:bizName()}));
+    const url = "https://" + await vercelHost(name);
+    $("address").value = name;
+    sayBoth(`${tr("live")} <a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a><br><a href="https://vercel.com/dashboard" target="_blank" rel="noopener">${esc(tr("vmanage"))}</a>`, true);
+  } catch (e) {
+    console.error(e);
+    if (e.status === 401 || e.status === 403) { store("sessionStorage","ip_vtoken",null); if (canSignIn) return authorizeVercel(); }
+    sayBoth(e.status === 409 ? tr("taken") : tr("perr"));
+  } finally { $("vpub").disabled = $("pub").disabled = false; }
+}
+let host = ".netlify.app";
+const showHost = h => $("suffix").textContent = h;
+$("vpub").onclick = () => { showHost(host = ".vercel.app"); publishVercel(true); };
+$("pub").addEventListener("click", () => showHost(host = ".netlify.app"));
+for (const [id,h] of [["pub",".netlify.app"],["vpub",".vercel.app"]]) {
+  for (const ev of ["pointerenter","focus"]) $(id).addEventListener(ev, () => showHost(h));
+  for (const ev of ["pointerleave","blur"]) $(id).addEventListener(ev, () => showHost(host));
+}
+
 /* coming back from Netlify */
 const back = new URLSearchParams(location.hash.slice(1));
 if (back.has("access_token") || back.has("error")) {
   history.replaceState(null,"",location.pathname);
-  try {
-    const d = JSON.parse(store("sessionStorage","ip_draft"));
-    fields.forEach((f,i) => { if (d.v[i] !== undefined) $(f).value = d.v[i]; }); photos = d.photos; markTpl(); preview();
-  } catch {}
+  restoreDraft();
   const expected = store("sessionStorage","ip_state");
   store("sessionStorage","ip_state",null);
   if (back.get("access_token") && expected && back.get("state") === expected) {
@@ -401,7 +470,7 @@ const TXT = {
 en:{share:"Turn your Instagram into a website with InstaPro:",label:"Share on WhatsApp",help:"Help",close:"Got it",html:`<h2 id="helpTitle">What is InstaPro?</h2>
 <p>InstaPro turns your Instagram business profile into your own one-page website, with no coding or design work. It is also a <b>PWA app</b>: your customers can install it on their phone.</p>
 <ol><li>Type your Instagram username and tap <b>Fill from Instagram</b>, or fill in the fields by hand.</li><li>Check the name, bio, services, WhatsApp number and photos. Pick a template and a colour.</li><li>Publish it, or download the ZIP.</li></ol>
-<div class="one"><h3>🚀 Publishing</h3><p>Press <b>Publish to my Netlify</b>. The first time, sign up or log in to Netlify (free) and allow access. The site is created in <b>your own account</b>. While the tab stays open, publishing again is one click.</p></div>
+<div class="one"><h3>🚀 Publishing</h3><p><b>Netlify or Vercel:</b> with <b>Publish to my Vercel</b>, sign up or log in, allow access to <b>all projects</b>, and your page is created in your own account at <b>.vercel.app</b>. Vercel’s free Hobby plan is for non-commercial use only, so a business page needs a paid plan.</p><p>Press <b>Publish to my Netlify</b>. The first time, sign up or log in to Netlify (free) and allow access. The site is created in <b>your own account</b>. While the tab stays open, publishing again is one click.</p></div>
 <details><summary>Fill from Instagram (Pro)</summary><p>It reads the public information of your profile: name, bio, link and latest photos. It works with <b>Business and Creator accounts only</b>, and you should import <b>only your own</b>. Always check every field before publishing: prices, phone number and address are guessed from your bio.</p></details>
 <details><summary>The WhatsApp button on your site</summary><p>Type your number with the country code, for example +34 600 000 000. Your page gets a big <b>Book on WhatsApp</b> button that opens a chat with you. Leave the number empty and the button is not shown.</p></details>
 <details><summary>Free and Pro</summary><p><b>Free:</b> the Classic and Soft templates and up to 3 photos. <b>Pro</b> unlocks all 6 templates, up to 8 photos and <b>Fill from Instagram</b>. Features that need Pro show a small <b>PRO</b> badge. Tap one, then use the checkout button, or type your unlock code and tap <b>Activate</b>. Your unlock is saved in this browser only, so on another browser or device enter your code again.</p><p>The "Made with InstaPro" link at the bottom of your page is always there, free or Pro.</p></details>
@@ -416,7 +485,7 @@ en:{share:"Turn your Instagram into a website with InstaPro:",label:"Share on Wh
 es:{share:"Convierte tu Instagram en una web con InstaPro:",label:"Compartir por WhatsApp",help:"Ayuda",close:"Entendido",html:`<h2 id="helpTitle">¿Qué es InstaPro?</h2>
 <p>InstaPro convierte tu perfil de empresa de Instagram en tu propia web de una página, sin programar ni diseñar. Además es una <b>app PWA</b>: tus clientes pueden instalarla en el móvil.</p>
 <ol><li>Escribe tu usuario de Instagram y toca <b>Rellenar desde Instagram</b>, o rellena los campos a mano.</li><li>Revisa el nombre, la bio, los servicios, el WhatsApp y las fotos. Elige plantilla y color.</li><li>Publícala o descarga el ZIP.</li></ol>
-<div class="one"><h3>🚀 Publicar</h3><p>Pulsa <b>Publicar en mi Netlify</b>. La primera vez, regístrate o entra en Netlify (gratis) y da permiso. La web se crea en <b>tu propia cuenta</b>. Mientras la pestaña siga abierta, volver a publicar es un solo clic.</p></div>
+<div class="one"><h3>🚀 Publicar</h3><p><b>Netlify o Vercel:</b> con <b>Publicar en mi Vercel</b>, regístrate o entra, da acceso a <b>todos los proyectos</b> y tu web se crea en tu propia cuenta en <b>.vercel.app</b>. El plan gratuito Hobby de Vercel es solo para uso no comercial, así que la web de un negocio necesita un plan de pago.</p><p>Pulsa <b>Publicar en mi Netlify</b>. La primera vez, regístrate o entra en Netlify (gratis) y da permiso. La web se crea en <b>tu propia cuenta</b>. Mientras la pestaña siga abierta, volver a publicar es un solo clic.</p></div>
 <details><summary>Rellenar desde Instagram (Pro)</summary><p>Lee la información pública de tu perfil: nombre, bio, enlace y últimas fotos. Solo funciona con <b>cuentas Business y Creator</b>, e importa <b>solo la tuya</b>. Revisa siempre cada campo antes de publicar: los precios, el teléfono y la dirección se deducen de tu bio.</p></details>
 <details><summary>El botón de WhatsApp en tu web</summary><p>Escribe tu número con el prefijo del país, por ejemplo +34 600 000 000. Tu página tendrá un botón grande <b>Reservar por WhatsApp</b> que abre un chat contigo. Si dejas el número vacío, el botón no aparece.</p></details>
 <details><summary>Gratis y Pro</summary><p><b>Gratis:</b> las plantillas Clásica y Suave y hasta 3 fotos. <b>Pro</b> desbloquea las 6 plantillas, hasta 8 fotos y <b>Rellenar desde Instagram</b>. Las funciones que requieren Pro muestran una pequeña etiqueta <b>PRO</b>. Pulsa una y usa el botón de pago, o escribe tu código de desbloqueo y pulsa <b>Activar</b>. Tu desbloqueo se guarda solo en este navegador, así que en otro navegador o dispositivo vuelve a escribir tu código.</p><p>El enlace "Made with InstaPro" al final de tu página siempre está, seas gratis o Pro.</p></details>
@@ -460,8 +529,8 @@ upList:"<li><b>All 6 templates</b> (Classic and Soft are free).</li><li><b>Up to
 upBuy:"Get InstaPro Pro",upHave:"Already have an unlock code?",upGo:"Activate",upPh:"CODE",upNote:"Your unlock is saved in this browser only, so on another browser or device enter your code again.",
 f_tpl:"The Bold, Elegant, Dark and Gallery templates are Pro features.",f_photos:"Using more than 3 photos is a Pro feature.",f_fill:"Fill from Instagram is a Pro feature.",
 upBad:"That code is not valid. Check it and try again.",upSave:"Could not save the unlock in this browser. Allow storage and try again.",unlocked:"Pro unlocked ✓",badUrl:"That unlock code is not valid.",
-tag:"Turn your Instagram into a website and app",insta:"Instagram username",fill:"Fill from Instagram",fillnote:"Business and Creator accounts only. Import only your own.",name:"Business name",bio:"Instagram bio (paste it)",services:"Services, one per line",svcph:"Manicure - 20 €",wa:"WhatsApp number with country code",addr:"Address (optional)",files:"Photos (3 free, up to 8 with Pro; the first is the cover)",lang:"Language (app and website)",address:"Page address (optional)",pub:"Publish to my Netlify",zip:"Download ZIP",phs:"Publishing help",
-php:"The first time, sign up or log in to Netlify (free) and allow access. The site is created in your own account. New accounts may keep it private: tap <b>Make it public</b>. Each publish uses 15 of the free plan's 300 monthly credits.",
+tag:"Turn your Instagram into a website and app",insta:"Instagram username",fill:"Fill from Instagram",fillnote:"Business and Creator accounts only. Import only your own.",name:"Business name",bio:"Instagram bio (paste it)",services:"Services, one per line",svcph:"Manicure - 20 €",wa:"WhatsApp number with country code",addr:"Address (optional)",files:"Photos (3 free, up to 8 with Pro; the first is the cover)",lang:"Language (app and website)",address:"Page address (optional)",pub:"Publish to my Netlify",vpub:"Publish to my Vercel",vdenied:"Vercel access was not granted.",vmanage:"Manage it in Vercel",replace:n=>`Your Vercel account already has a project called "${n}". Replace its website?`,zip:"Download ZIP",phs:"Publishing help",
+php:"The first time, sign up or log in to Netlify (free) and allow access. The site is created in your own account. New accounts may keep it private: tap <b>Make it public</b>. Each publish uses 15 of the free plan's 300 monthly credits.<br><b>Vercel:</b> your page goes to your own account at .vercel.app. The free Hobby plan is for non-commercial use only.",
 tplLabel:"Template",color:"Colour",preview:"Preview",switchTo:"Cambiar a español",
 badphoto:"One photo could not be read. Try JPG or PNG.",noworker:"Instagram import is not set up yet: add the Worker address.",nouser:"Type your Instagram username first.",reading:"Reading Instagram…",
 done:n=>`Done, ${n} photos added. Check every field before publishing.`,fillfail:"Instagram import failed.",zipdone:"Unzip it, then drag the folder onto app.netlify.com/drop",noclient:"Publishing is not set up yet: add the Netlify Client ID.",toobig:"The photos are too large to keep while signing in. Use fewer photos.",hosted:"Publishing only works at",busy:"Publishing…",live:"Your site is published:",makepublic:"Make it public",manage:"Manage it in Netlify",taken:"That address is already taken. Try another one.",perr:"Publishing failed. Please try again.",denied:"Netlify access was not granted."},
@@ -470,8 +539,8 @@ upList:"<li><b>Las 6 plantillas</b> (Clásica y Suave son gratis).</li><li><b>Ha
 upBuy:"Conseguir InstaPro Pro",upHave:"¿Ya tienes un código de desbloqueo?",upGo:"Activar",upPh:"CÓDIGO",upNote:"Tu desbloqueo se guarda solo en este navegador, así que en otro navegador o dispositivo vuelve a escribir tu código.",
 f_tpl:"Las plantillas Atrevida, Elegante, Oscura y Galería son funciones Pro.",f_photos:"Usar más de 3 fotos es una función Pro.",f_fill:"Rellenar desde Instagram es una función Pro.",
 upBad:"Ese código no es válido. Revísalo e inténtalo de nuevo.",upSave:"No se pudo guardar el desbloqueo en este navegador. Permite el almacenamiento e inténtalo de nuevo.",unlocked:"Pro desbloqueado ✓",badUrl:"Ese código de desbloqueo no es válido.",
-tag:"Convierte tu Instagram en una web y una app",insta:"Usuario de Instagram",fill:"Rellenar desde Instagram",fillnote:"Solo cuentas Business y Creator. Importa solo la tuya.",name:"Nombre del negocio",bio:"Bio de Instagram (pégala)",services:"Servicios, uno por línea",svcph:"Manicura - 20 €",wa:"WhatsApp con prefijo del país",addr:"Dirección (opcional)",files:"Fotos (3 gratis, hasta 8 con Pro; la primera es la portada)",lang:"Idioma (app y web)",address:"Dirección de tu página (opcional)",pub:"Publicar en mi Netlify",zip:"Descargar ZIP",phs:"Ayuda para publicar",
-php:"La primera vez, regístrate o entra en Netlify (gratis) y da permiso. La web se crea en tu propia cuenta. Las cuentas nuevas pueden dejarla en privado: toca <b>Hazla pública</b>. Cada publicación gasta 15 de los 300 créditos mensuales del plan gratuito.",
+tag:"Convierte tu Instagram en una web y una app",insta:"Usuario de Instagram",fill:"Rellenar desde Instagram",fillnote:"Solo cuentas Business y Creator. Importa solo la tuya.",name:"Nombre del negocio",bio:"Bio de Instagram (pégala)",services:"Servicios, uno por línea",svcph:"Manicura - 20 €",wa:"WhatsApp con prefijo del país",addr:"Dirección (opcional)",files:"Fotos (3 gratis, hasta 8 con Pro; la primera es la portada)",lang:"Idioma (app y web)",address:"Dirección de tu página (opcional)",pub:"Publicar en mi Netlify",vpub:"Publicar en mi Vercel",vdenied:"No se concedió acceso a Vercel.",vmanage:"Gestiónala en Vercel",replace:n=>`Tu cuenta de Vercel ya tiene un proyecto llamado "${n}". ¿Reemplazar su web?`,zip:"Descargar ZIP",phs:"Ayuda para publicar",
+php:"La primera vez, regístrate o entra en Netlify (gratis) y da permiso. La web se crea en tu propia cuenta. Las cuentas nuevas pueden dejarla en privado: toca <b>Hazla pública</b>. Cada publicación gasta 15 de los 300 créditos mensuales del plan gratuito.<br><b>Vercel:</b> la web se crea en tu cuenta, en .vercel.app. El plan gratuito Hobby es solo para uso no comercial.",
 tplLabel:"Plantilla",color:"Color",preview:"Vista previa",switchTo:"Switch to English",
 badphoto:"No se pudo leer una foto. Prueba con JPG o PNG.",noworker:"La importación de Instagram aún no está configurada: añade la dirección del Worker.",nouser:"Escribe primero tu usuario de Instagram.",reading:"Leyendo Instagram…",
 done:n=>`Listo, ${n} fotos añadidas. Revisa cada campo antes de publicar.`,fillfail:"No se pudo importar de Instagram.",zipdone:"Descomprímelo y arrastra la carpeta a app.netlify.com/drop",noclient:"La publicación aún no está configurada: añade el Client ID de Netlify.",toobig:"Las fotos son demasiado grandes para guardarlas al iniciar sesión. Usa menos fotos.",hosted:"Solo se puede publicar desde",busy:"Publicando…",live:"Tu web está publicada:",makepublic:"Hazla pública",manage:"Gestiónala en Netlify",taken:"Esa dirección ya está ocupada. Prueba con otra.",perr:"No se pudo publicar. Inténtalo de nuevo.",denied:"No se concedió acceso a Netlify."}};
@@ -519,7 +588,7 @@ $("upgrade").addEventListener("click", e => {
 (function () { // auto-unlock after paying: https://easylandx.github.io/insta/?code=instapro
   try {
     const q = new URLSearchParams(location.search), c = q.get("code");
-    if (c === null) return;
+    if (c === null || q.has("state")) return; /* ?code&state is Vercel sign-in, not an unlock code */
     if (validCode(c)) {
       try { localStorage.setItem(PRO_KEY, "true"); } catch {}
       q.delete("code"); const r = q.toString();
@@ -544,6 +613,30 @@ $("lang").addEventListener("change", applyLang);
 $("uilang").onclick = () => { $("lang").value = L() === "es" ? "en" : "es"; applyLang(); preview(); };
 applyLang();
 markTpl(); preview();
+function restoreDraft() {
+  try {
+    const d = JSON.parse(store("sessionStorage","ip_draft"));
+    fields.forEach((f,i) => { if (d.v[i] !== undefined) $(f).value = d.v[i]; }); photos = d.photos; markTpl(); preview();
+  } catch {}
+}
+/* coming back from Vercel */
+const vback = new URLSearchParams(location.search);
+if ((vback.get("state") || "").startsWith("vi.")) (async () => {
+  history.replaceState(null,"",location.pathname);
+  restoreDraft(); $("lang").dispatchEvent(new Event("change")); showHost(host = ".vercel.app");
+  const expected = store("sessionStorage","ip_vstate");
+  store("sessionStorage","ip_vstate",null);
+  if (!vback.get("code") || vback.get("state") !== expected) return sayBoth(tr("vdenied"));
+  sayBoth(tr("busy"));
+  try {
+    const r = await fetch(WORKER_V + "/api/vercel-token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({code:vback.get("code"), redirect_uri:VERCEL_REDIRECT})});
+    const d = await r.json();
+    if (!r.ok || !d.access_token) throw new Error("token");
+    store("sessionStorage","ip_vtoken",d.access_token);
+    store("sessionStorage","ip_vteam",d.team_id || null);
+    publishVercel(false);
+  } catch (e) { console.error(e); sayBoth(tr("perr")); }
+})();
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
